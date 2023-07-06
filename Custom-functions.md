@@ -1,37 +1,63 @@
 The file `functions.py` contains custom functions that aid in the matrix operations performed in the notebooks. The following describes these functions and presents a visual illustration of what they do.
 
-## ind
+## subset
 
-`ind(s, i=None, G=73, N=35)`
+`subset(matrix, row=None, col=None, N=35)`
 
-Selects the indices of country $s$ in any $G \times N$ array. Optional argument `i` selects a specific element in the array. For example, with three countries $C$, $J$, and $U$ and two sectors 1 and 2, selecting the block of the $Z$ matrix that corresponds to intermediate sales from country 1 to country 2 can be done as follows:
+Subsets a matrix or vector according to a given country index. For example, getting all elements corresponding to country 2 in the `v` vector can be done as follows:
 
 $$
-\begin{alignat*}{3}
-  & \texttt{Z[ind(1), ind(2)]} \qquad & & \begin{bmatrix}
-        z_{(C1,C1)} & z_{(C1,C2)} & \textcolor{blue}{z_{(C1,J1)}} & \textcolor{blue}{z_{(C1,J2)}} & z_{(C1,U1)} & z_{(C1,U2)} \\
-        z_{(C2,C1)} & z_{(C2,C2)} & \textcolor{blue}{z_{(C2,J1)}} & \textcolor{blue}{z_{(C2,J2)}} & z_{(C2,U1)} & z_{(C2,U2)} \\
-        z_{(J1,C1)} & z_{(J1,C2)} & z_{(J1,J1)} & z_{(J1,J2)} & z_{(J1,U1)} & z_{(J1,U2)} \\
-        z_{(J2,C1)} & z_{(J2,C2)} & z_{(J2,J1)} & z_{(J2,J2)} & z_{(J2,U1)} & z_{(J2,U2)} \\
-        z_{(U1,C1)} & z_{(U1,C2)} & z_{(U1,J1)} & z_{(U1,J2)} & z_{(U1,U1)} & z_{(U1,U2)} \\
-        z_{(U2,C1)} & z_{(U2,C2)} & z_{(U2,J1)} & z_{(U2,J2)} & z_{(U2,U1)} & z_{(U2,U2)} \\
-  \end{bmatrix} \\
-\end{alignat*}
+\texttt{subset(v, 2)} \qquad 
+\begin{bmatrix}
+    v_{C1} \\ 
+    v_{C2} \\ 
+    \textcolor{blue}{v_{J1}} \\
+    \textcolor{blue}{v_{J2}} \\
+    v_{U1} \\
+    v_{U2} \\
+\end{bmatrix}
+$$
+
+Getting the elements corresponding to intermediate sales from country 1 to country 2 can be done by specifying both `row` and `col`:
+
+$$
+\texttt{subset(Z, 1, 2)} \qquad
+\begin{bmatrix}
+    z_{(C1,C1)} & z_{(C1,C2)} & \textcolor{blue}{z_{(C1,J1)}} & \textcolor{blue}{z_{(C1,J2)}} & z_{(C1,U1)} & z_{(C1,U2)} \\
+    z_{(C2,C1)} & z_{(C2,C2)} & \textcolor{blue}{z_{(C2,J1)}} & \textcolor{blue}{z_{(C2,J2)}} & z_{(C2,U1)} & z_{(C2,U2)} \\
+    z_{(J1,C1)} & z_{(J1,C2)} & z_{(J1,J1)} & z_{(J1,J2)} & z_{(J1,U1)} & z_{(J1,U2)} \\
+    z_{(J2,C1)} & z_{(J2,C2)} & z_{(J2,J1)} & z_{(J2,J2)} & z_{(J2,U1)} & z_{(J2,U2)} \\
+    z_{(U1,C1)} & z_{(U1,C2)} & z_{(U1,J1)} & z_{(U1,J2)} & z_{(U1,U1)} & z_{(U1,U2)} \\
+    z_{(U2,C1)} & z_{(U2,C2)} & z_{(U2,J1)} & z_{(U2,J2)} & z_{(U2,U1)} & z_{(U2,U2)} \\
+\end{bmatrix}
+$$
+
+Setting a country index to 0 selects all countries.
+
+$$
+\texttt{subset(Y, 0, 2)} \qquad
+\begin{bmatrix}
+    y_{(C1,C)} & \textcolor{blue}{y_{(C1,J)}} & z_{(C1,U)} \\
+    y_{(C2,C)} & \textcolor{blue}{y_{(C2,J)}} & z_{(C2,U)} \\
+    y_{(J1,C)} & \textcolor{blue}{y_{(J1,J)}} & z_{(J1,U)} \\
+    y_{(J2,C)} & \textcolor{blue}{y_{(J2,J)}} & z_{(J2,U)} \\
+    y_{(U1,C)} & \textcolor{blue}{y_{(U1,J)}} & z_{(U1,U)} \\
+    y_{(U2,C)} & \textcolor{blue}{y_{(U2,J)}} & z_{(U2,U)} \\
+\end{bmatrix}
 $$
 
 Providing a negative index selects all countries except the specified one.
 
 $$
-\begin{alignat*}{3}
-  & \texttt{Z[ind(-1), ind(2)]} \qquad & & \begin{bmatrix}
-        z_{(C1,C1)} & z_{(C1,C2)} & z_{(C1,J1)} & z_{(C1,J2)} & z_{(C1,U1)} & z_{(C1,U2)} \\
-        z_{(C2,C1)} & z_{(C2,C2)} & z_{(C2,J1)} & z_{(C2,J2)} & z_{(C2,U1)} & z_{(C2,U2)} \\
-        z_{(J1,C1)} & z_{(J1,C2)} & \textcolor{blue}{z_{(J1,J1)}} & \textcolor{blue}{z_{(J1,J2)}} & z_{(J1,U1)} & z_{(J1,U2)} \\
-        z_{(J2,C1)} & z_{(J2,C2)} & \textcolor{blue}{z_{(J2,J1)}} & \textcolor{blue}{z_{(J2,J2)}} & z_{(J2,U1)} & z_{(J2,U2)} \\
-        z_{(U1,C1)} & z_{(U1,C2)} & \textcolor{blue}{z_{(U1,J1)}} & \textcolor{blue}{z_{(U1,J2)}} & z_{(U1,U1)} & z_{(U1,U2)} \\
-        z_{(U2,C1)} & z_{(U2,C2)} & \textcolor{blue}{z_{(U2,J1)}} & \textcolor{blue}{z_{(U2,J2)}} & z_{(U2,U1)} & z_{(U2,U2)} \\
-  \end{bmatrix} \\
-\end{alignat*}
+\texttt{subset(Z, -1, 2)} \qquad 
+\begin{bmatrix}
+    z_{(C1,C1)} & z_{(C1,C2)} & z_{(C1,J1)} & z_{(C1,J2)} & z_{(C1,U1)} & z_{(C1,U2)} \\
+    z_{(C2,C1)} & z_{(C2,C2)} & z_{(C2,J1)} & z_{(C2,J2)} & z_{(C2,U1)} & z_{(C2,U2)} \\
+    z_{(J1,C1)} & z_{(J1,C2)} & \textcolor{blue}{z_{(J1,J1)}} & \textcolor{blue}{z_{(J1,J2)}} & z_{(J1,U1)} & z_{(J1,U2)} \\
+    z_{(J2,C1)} & z_{(J2,C2)} & \textcolor{blue}{z_{(J2,J1)}} & \textcolor{blue}{z_{(J2,J2)}} & z_{(J2,U1)} & z_{(J2,U2)} \\
+    z_{(U1,C1)} & z_{(U1,C2)} & \textcolor{blue}{z_{(U1,J1)}} & \textcolor{blue}{z_{(U1,J2)}} & z_{(U1,U1)} & z_{(U1,U2)} \\
+    z_{(U2,C1)} & z_{(U2,C2)} & \textcolor{blue}{z_{(U2,J1)}} & \textcolor{blue}{z_{(U2,J2)}} & z_{(U2,U1)} & z_{(U2,U2)} \\
+\end{bmatrix}
 $$
 
 Note that this uses MRIO indexing rather than Python's 0-based indexing. The first country is called with 1 instead of 0.
@@ -61,7 +87,7 @@ $$
 
 `zeroout(matrix, row=None, col=None, inverse=False, N=35)`
 
-Zeroes out any arbitrary block in a matrix. Under default arguments, the function zeroes out the block diagonals. If `inverse=True`, everything but the block diagonals is zeroed out. Specifying `row` and `col` lets one zero out a specific block of the matrix.
+Zeroes out a portion of a matrix by country index. Under default arguments, the function zeroes out the block diagonals. If `inverse=True`, everything but the block diagonals is zeroed out. As with `subset()`, giving 0 for the country index selects all countries while giving a negative country index selects all except that country.
 
 $$
 \begin{alignat*}{3}
@@ -83,7 +109,7 @@ $$
     0 & 0 & 0 & 0 & \times & \times \\
   \end{bmatrix} \\ 
   \\
-  & \texttt{zeroout(., row=[0,1], col=[2,3])} \qquad & & \begin{bmatrix}
+  & \texttt{zeroout(., 1, 2)} \qquad & & \begin{bmatrix}
     \times & \times & 0 & 0 & \times & \times \\
     \times & \times & 0 & 0 & \times & \times \\
     \times & \times & \times & \times & \times & \times \\
