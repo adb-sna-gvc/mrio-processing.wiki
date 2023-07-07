@@ -258,17 +258,11 @@ More elaborate decompositions allow for more approaches. For example, consider $
 
 # The ADB MRIO
 
-The Asian Development Bank (ADB) Multi-Regional Input–Output (MRIO) Database is a time series of intercountry input–output tables maintained by a dedicated team in ADB. Information on cross-sectoral linkages are provided for 72 countries and economies. A residual “Rest of the world” entity is also included, allowing the table to capture the entirety of global flows.
-
-The ADB MRIO Database is an extended version of the [World Input–Output Database, 2013 release](https://www.rug.nl/ggdc/valuechain/wiod/wiod-2013-release). Each country or economy is divided into 35 sectors, based on Table A2 of Timmer, et al. (2015). There are five final demand categories: household final consumption expenditure (FCE), non-profit institutions serving households FCE, government FCE, gross fixed capital formation, and changes in inventories.
-
-Officially published national supply–use tables (SUTs) and/or input–output tables (IOTs) serve as benchmarks in the construction of the ADB MRIO. In each national SUT or IOT, sectoral and product classifications were harmonized to follow the 35 sectors, and whenever necessary, SUTs were transformed into IOTs following the industry technology transformation assumption discussed in European Commission (2008). 
-
-Benchmark IOTs also serve as the base structure for producing time-series of the ADB MRIO tables using published estimates on gross output, gross value added, taxes less subsidies on products, imports, and exports sourced from national statistical agencies and central bank databases as control totals. The structure of imports and exports are based on bilateral trade data extracted from the United Nations COMTRADE Database and government trade and balance of payments statistics. Once the national IOTs are integrated into the MRIO, accounts for the sectors of “rest of the world” are manually and systematically adjusted to ensure consistency with economy–sector totals in the MRIO.
-
-The basic structure of each of MRIO table is given below. It is composed of $\mathbf{Z}$, a matrix of intermediates use; $\mathbf{Y}$, a matrix of final demand; va, a vector of country-sector value added; and x, a vector of output. Read vertically, the table shows the purchases of each country-sector, distinguished between intermediate inputs and primary inputs, the latter also called value added. Read horizontally, it shows the sales of each country-sector, distinguished between intermediate sales and final sales. The market-clearing condition stipulates that total purchases and total sales for each country-sector must equal. This amount is total output.
+The Asian Development Bank (ADB) Multi-Regional Input–Output (MRIO) Database is a time series of intercountry input–output tables. Originally an extended version of the [World Input–Output Database, 2013 release](https://www.rug.nl/ggdc/valuechain/wiod/wiod-2013-release), it is now maintained and updated yearly by a dedicated team in ADB. Information on cross-sectoral linkages are provided for [72 countries and economies](#countries) plus a residual “Rest of the world” entity. Each country is divided into [35 sectors](#sectors), based on Table A2 of Timmer, et al. (2015). There are five final demand categories: household final consumption expenditure (FCE), non-profit institutions serving households FCE, government FCE, gross fixed capital formation, and changes in inventories. A schematic representation of each MRIO table is given below. 
 
 ![](https://github.com/adb-sna-gvc/mrio-processing/blob/main/images/schematic.jpg)
+
+Officially published national supply–use tables (SUTs) and/or input–output tables (IOTs) serve as benchmarks in the construction of the ADB MRIO. In each national SUT or IOT, sectoral and product classifications are harmonized to follow the 35 sectors, and whenever necessary, SUTs are transformed into IOTs following the industry technology transformation assumption discussed in European Commission (2008). Published estimates of gross output, gross value added, taxes less subsidies on products, imports, and exports sourced from national statistical agencies and central bank databases are used as control totals. The structure of imports and exports are based on bilateral trade data extracted from the United Nations COMTRADE Database and government trade and balance of payments statistics. Once the national IOTs are integrated into the MRIO, accounts for the sectors of “Rest of the world” are manually and systematically adjusted to ensure consistency with economy–sector totals in the MRIO.
 
 ## Processing from Excel
 
@@ -280,11 +274,11 @@ The notebook [`process-mrios.ipynb`](https://github.com/adb-sna-gvc/mrio-process
 
 ![](https://github.com/adb-sna-gvc/mrio-processing/blob/main/images/cleanmrio.jpg)
  
-The cleaned tables are the saved as space-efficient [parquet](https://parquet.apache.org/docs/) files in `data/interim/`.
+The cleaned tables are then saved as space-efficient [Parquet](https://parquet.apache.org/docs/) files in `data/interim/`.
 
 ## Extracting key values
 
-The notebook [`summary-table.ipynb`](https://github.com/adb-sna-gvc/mrio-processing/blob/main/codes/02-summary-table.ipynb) extracts key values for each country-sector from the cleaned MRIO tables. These values are: 
+The notebook [`summary-table.ipynb`](https://github.com/adb-sna-gvc/mrio-processing/blob/main/codes/02-summary-table.ipynb) extracts the following key values for each country-sector from the cleaned MRIO tables:
 
 - `x`: total output
 - `zuse`: intermediate use
@@ -295,7 +289,7 @@ The notebook [`summary-table.ipynb`](https://github.com/adb-sna-gvc/mrio-process
 - `ey`: exports of final goods
 - `e`: total exports
 
-The tables are queried using DuckDB's SQL functionality.
+The tables are first queried using [DuckDB](https://duckdb.org/)'s SQL functionality.
 
 ```
 mrio = duckdb.sql(
@@ -307,7 +301,7 @@ mrio = duckdb.sql(
 mrio = mrio.values
 ```
 
-Vectors and matrices of interest are then extracted. For convenience, some [custom functions](https://github.com/adb-sna-gvc/mrio-processing/wiki/Custom-functions) are utilized.
+Vectors and matrices of interest are then extracted. The custom function `zeroout()` is described in detail [here](https://github.com/adb-sna-gvc/mrio-processing/wiki/Custom-functions).
 
 ```
 x = mrio[-1][:(G*N)]
@@ -411,5 +405,3 @@ The MRIO identified 62 countries and economies and a residual Rest of the World 
 | c33 | Health and social work | Social work | N |
 | c34 | Other community, social, and personal services | Other personal services | O |
 | c35 | Private households with employed persons | Private households | P |
-
-
