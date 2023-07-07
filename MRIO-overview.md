@@ -6,7 +6,7 @@ This page provides an overview of input–output analysis, establishing notation
     - [VB decomposition](#vb-decomposition)
     - [Sector breakdown](#sector-breakdown)
 1. [The ADB MRIO](#the-adb-mrio)
-    - [Processing from Excel](#process-from-excel)
+    - [Processing from Excel](#processing-from-excel)
     - [Extracting key values](#extracting-key-values)
 1. [MRIO countries and sectors](#mrio-countries-and-sectors)
     - [Countries](#countries)
