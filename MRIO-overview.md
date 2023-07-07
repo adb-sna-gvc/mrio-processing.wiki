@@ -293,7 +293,7 @@ The notebook [`summary-table.ipynb`](https://github.com/adb-sna-gvc/mrio-process
 
 The tables are first queried using [DuckDB](https://duckdb.org/)'s SQL functionality.
 
-```
+```python
 import pandas
 import duckdb
 
@@ -308,7 +308,7 @@ mrio = mrio.values
 
 Vectors and matrices of interest are then extracted. The custom function `zeroout()` is described in detail [here](https://github.com/adb-sna-gvc/mrio-processing/wiki/Custom-functions).
 
-```
+```python
 import numpy as np
 from functions import zeroout
 
