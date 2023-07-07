@@ -1,4 +1,4 @@
-# Contents
+## Contents
 
 - [Home][home]
 - [Trade accounting][ta]
