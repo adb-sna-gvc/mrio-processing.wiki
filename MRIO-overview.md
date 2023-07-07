@@ -2,10 +2,17 @@
 
 This page provides an overview of input–output analysis, establishing notations and conventions used in other pages. It then introduces the ADB MRIO tables and demonstrates how they are converted from Excel to parquet files ([`process-mrios.ipynb`](https://github.com/adb-sna-gvc/mrio-processing/blob/main/codes/01-process-mrios.ipynb)) and how key values are extracted ([`summary-table.ipynb`](https://github.com/adb-sna-gvc/mrio-processing/blob/main/codes/02-summary-table.ipynb)) using Python.
 
+### Contents
+
 1. [The input–output framework](#the-inputoutput-framework)
     - [VB decomposition](#vb-decomposition)
     - [Sector breakdown](#sector-breakdown)
-1. The ADB MRIO
+1. [The ADB MRIO](#the-adb-mrio)
+    - [Processing from Excel](#process-from-excel)
+    - [Extracting key values](#extracting-key-values)
+1. [MRIO countries and sectors](#mrio-countries-and-sectors)
+    - [Countries](#countries)
+    - [Sectors](#sectors)
 
 # The input–output framework
 
@@ -263,9 +270,65 @@ The basic structure of each of MRIO table is given below. It is composed of $\ma
 
 ![](https://github.com/adb-sna-gvc/mrio-processing/blob/main/images/schematic.jpg)
 
-## MRIO countries and sectors
+## Processing from Excel
 
-### Countries
+Loading the raw Excel file of the MRIO using Pandas results in an unwieldy table:
+
+![](https://github.com/adb-sna-gvc/mrio-processing/blob/main/images/rawmrio.jpg)
+
+The notebook [`process-mrios.ipynb`](https://github.com/adb-sna-gvc/mrio-processing/blob/main/codes/01-process-mrios.ipynb) converts this to a machine-readable format:
+
+![](https://github.com/adb-sna-gvc/mrio-processing/blob/main/images/cleanmrio.jpg)
+ 
+The cleaned tables are the saved as space-efficient [parquet](https://parquet.apache.org/docs/) files in `data/interim/`.
+
+## Extracting key values
+
+The notebook [`summary-table.ipynb`](https://github.com/adb-sna-gvc/mrio-processing/blob/main/codes/02-summary-table.ipynb) extracts key values for each country-sector from the cleaned MRIO tables. These values are: 
+
+- `x`: total output
+- `zuse`: intermediate use
+- `va`: value added
+- `zsales`: intermediate sales
+- `y`: final sales
+- `ez`: exports of intermediates
+- `ey`: exports of final goods
+- `e`: total exports
+
+The tables are queried using DuckDB's SQL functionality.
+
+```
+mrio = duckdb.sql(
+    f"""
+    SELECT * EXCLUDE(C0)
+    FROM read_parquet('../data/interim/{inputfolder}/{file}')
+    """
+).df()
+mrio = mrio.values
+```
+
+Vectors and matrices of interest are then extracted. For convenience, some [custom functions](https://github.com/adb-sna-gvc/mrio-processing/wiki/Custom-functions) are utilized.
+
+```
+x = mrio[-1][:(G*N)]
+Z = mrio[:(G*N)][:, :(G*N)]
+zuse = np.sum(Z, axis=0)
+zsales = np.sum(Z, axis=1)
+va = np.sum(mrio[-7:-1][:, :(G*N)], axis=0)
+Y_big = mrio[:(G*N)][:, (G*N):-1]
+Y = Y_big @ np.kron(np.eye(G), np.ones((f, 1)))
+Zd = zeroout(Z @ np.kron(np.eye(G), np.ones((N, 1))), inverse=True)
+Yd = zeroout(Y, inverse=True)
+y = np.sum(Y, axis=1)
+ez = np.sum(Zd, axis=1)
+ey = np.sum(Yd, axis=1)
+```
+
+The output from this notebook is saved as `summary.csv` in `data/final/`.
+
+# MRIO countries and sectors
+
+## Countries
 
 The MRIO identified 62 countries and economies and a residual Rest of the World entity. In 2022, it was expanded to separately identify an additional 10 countries (numbers 63-72 below).
 
@@ -309,7 +372,7 @@ The MRIO identified 62 countries and economies and a residual Rest of the World 
 36 | ROU | Romania | 73 | RoW | Rest of the world |
 37 | RUS | Russia |
 
-### Sectors
+## Sectors
 
 | MRIO code | Name | Short name | [ISIC 3.1](https://unstats.un.org/unsd/statcom/doc02/isic.pdf) |
 | - |:--- | ---------- | -------- |
