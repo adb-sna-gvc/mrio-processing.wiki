@@ -6,6 +6,8 @@ In the framework presented here, exports are decomposed into five value-added ca
 
 The notations and conventions established in [MRIO overview](https://github.com/adb-sna-gvc/mrio-processing/wiki/MRIO-overview) carry over here.
 
+### Contents
+
 1. [The framework](#the-framework)
     - [Derivation](#derivation)
     - [Implementation in Python](#implementation-in-python)
