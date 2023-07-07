@@ -147,4 +147,25 @@ These equations comprise the value-added trade accounting framework. A full desc
 
 ## Implementation in Python
 
-[`trade-accounting.ipynb`](https://github.com/adb-sna-gvc/mrio-processing/blob/main/codes/03-trade-accounting.ipynb)
+The notebook [`trade-accounting.ipynb`](https://github.com/adb-sna-gvc/mrio-processing/blob/main/codes/03-trade-accounting.ipynb) uses NumPy and some [custom functions](https://github.com/adb-sna-gvc/mrio-processing/wiki/custom-functions) to implement the trade decomposition methodology outlined above. This section goes through the code step by step. First load the necessary packages:
+
+```python
+import numpy as np
+import pandas as pd
+from functions import subset, asvector, zeroout, diagvec, diagmat, diagrow
+```
+
+Extracting the primitive vectors and matrices of the MRIO is described [here](https://github.com/adb-sna-gvc/mrio-processing/wiki/MRIO-overview#extracting-key-values). Once that is done, the following code is executed for each `s`. First, $\mathbf{E}\_{s\*}$ and $\mathbf{B}^{(s)}$ are defined as
+
+```python
+Exports = np.sum(subset(E, s, -s), axis=0)
+Bnots = np.linalg.inv(np.eye(G*N) - zeroout(A, s, -s))
+```
+
+Next, compute $\mathbf{v}\_s \mathbf{B}^{(s)}\_{ss}$ and $\sum_{t \neq s} \mathbf{v}\_t \mathbf{B}^{(s)}\_{ts}$, which are pre-multiplied to all the terms. Call them `VB_DC` and `VB_FC`, respectively.
+
+```python
+VB_DC = subset(v, s) @ subset(Bnots, s, s)
+VB_FC = subset(v, -s) @ subset(Bnots, -s, s)
+```
+
