@@ -1,8 +1,13 @@
 [Under construction]
 
-This page provides an overview of the ADB MRIO and establishes notations and conventions used in other pages. It demonstrates how the tables are converted from Excel to parquet files ([`process-mrios.ipynb`](https://github.com/adb-sna-gvc/mrio-processing/blob/main/codes/01-process-mrios.ipynb)) and how to extract key values ([`summary-table.ipynb`](https://github.com/adb-sna-gvc/mrio-processing/blob/main/codes/02-summary-table.ipynb)) using Python.
+This page provides an overview of input–output analysis, establishing notations and conventions used in other pages. It then introduces the ADB MRIO tables and demonstrates how they are converted from Excel to parquet files ([`process-mrios.ipynb`](https://github.com/adb-sna-gvc/mrio-processing/blob/main/codes/01-process-mrios.ipynb)) and how key values are extracted ([`summary-table.ipynb`](https://github.com/adb-sna-gvc/mrio-processing/blob/main/codes/02-summary-table.ipynb)) using Python.
 
-## The input–output framework
+1. [The input–output framework](#the-inputoutput-framework)
+    - [VB decomposition](#vb-decomposition)
+    - [Sector breakdown](#sector-breakdown)
+1. The ADB MRIO
+
+# The input–output framework
 
 Let there be $G$ economies in the world, indexed by $r,s = 1,...,G$. Production in each economy is divided into $N$ sectors, indexed by $i,j = 1,...,N$. Production is assumed to be done in fixed proportions, also called Leontief production, so that the output of an economy-sector $(r,i)$, denoted $x_{(r,i)}$, is given by 
 
@@ -134,7 +139,117 @@ $$ \mathbf{x} = (\mathbf{I} - \mathbf{A})^{-1} \mathbf{y} = \mathbf{By}, $$
 
 where the $GN \times GN$ matrix $\mathbf{B}$ is called the global Leontief inverse matrix. 
 
-## The ADB MRIO
+## VB decomposition
+
+The equations $\mathbf{x} = \mathbf{Ax} + \mathbf{y}$ and $\mathbf{x} = \mathbf{By}$ are central to analyzing cross-economy and cross-sectoral linkages. It is clearer to see this if it is rewritten to isolate a single economy $s$:
+
+$$
+\begin{align}
+  \mathbf{x}_s &= \sum^G_r \mathbf{A}\_{sr} \mathbf{x}\_{r} + \sum^G_r \mathbf{y}\_{sr} \\
+               &= \sum^G_r \sum^G_u \mathbf{B}\_{sr} \mathbf{y}\_{ru}
+\end{align}
+$$
+
+The first line says that $s$'s output $\mathbf{x}_s$ is used as intermediates in $r$'s production or sold as final goods to $r$ (for all $r=1,...,G$). The output of each $r$ can in turn be used as intermediates by other economies, whose outputs are then used by other economies, and so on in a potentially infinite series of production stages. The second line summarizes these to identify the final landing stage of $s$'s output. The product $\mathbf{B}\_{sr} \mathbf{y}\_{ru}$ is $s$ output that is "completed" into a final good by $r$, which then sends it to $u$ for final absorption. 
+
+In most analyses, value-added rather than output is the preferred metric. Define the vector $\mathbf{v}$ with $(s,i)$-th element $v_{(s,i)} \equiv va_{(s,i)}/x_{(s,i)}$. This gives the value-added-to-output ratio for each economy-sector. It follows that $\sum_{(s,j)} a_{(s,j),(r,i)} + v_{(r,i)} = 1$. Premultiplying this to the above converts everything to value-added terms:
+
+$$ \mathbf{v}\_s \mathbf{x}\_s \equiv va_s = \mathbf{v}\_s \sum^G_r \sum^G_u \mathbf{B}\_{sr} \mathbf{y}\_{ru} $$
+
+This expression gives the value-added generated in economy $s$ that is eventually consumed in economy $u$. It can be tweaked to measure other flows. For example, $\mathbf{v}\_s \mathbf{B}\_{sr} \mathbf{y}\_{ru}$ considers $s$ value-added embodied in final goods completed in $r$ that are sold to $u$. To measure $s$ value-added embodied in $r$'s total exports, one may instead write $\mathbf{v}\_s \mathbf{B}\_{sr} \mathbf{e}_{r*}$. These expressions are called VB decompositions and they serve to identify the value-added origins of certain quantities.
+
+Even more specific flows may be derived by defining input use structures for domestic intermediates $\mathbf{Z}^d$ and foreign intermediates $\mathbf{Z}^f$ separately, yielding $\mathbf{A}^d$ and $\mathbf{A}^f$ where $\mathbf{A} = \mathbf{A}^d + \mathbf{A}^f$. Equation $\mathbf{x} = \mathbf{Ax} + \mathbf{y}$ can be rewritten as
+
+$$ \mathbf{x} = (\mathbf{A}^d \mathbf{x} + \mathbf{y}^d) + (\mathbf{A}^f \mathbf{x} + \mathbf{y}^f). $$
+
+Moreover, since $\mathbf{Z}^f \mathbf{i} = \mathbf{A}^f \mathbf{x}$, the exports vector can also be rewritten as
+
+$$ \mathbf{e} = \mathbf{A}^f \mathbf{x} + \mathbf{y}^f. $$
+
+Plugging this into the above and solving for $\mathbf{x}$,
+
+$$
+\begin{align}
+  \mathbf{x} &= (\mathbf{A}^d \mathbf{x} + \mathbf{y}^d) + \mathbf{e} \\
+             &= (\mathbf{I} - \mathbf{A}^d)^{-1} (\mathbf{y}^d + \mathbf{e}) \\
+             &= \mathbf{B}^d (\mathbf{y}^d + \mathbf{e}).
+\end{align}
+$$
+
+The matrix $\mathbf{B}^d$ is called the local Leontief inverse matrix. Its interpretation is the same as the $\mathbf{B}$ matrix, except it assumes an input structure that precludes buying and selling inputs abroad. As such, only the block diagonal elements are non-zero. This isolates the purely domestic portion of production. Compare $\mathbf{v}\_s \mathbf{B}\_{ss} \mathbf{y}\_{ss}$ and $\mathbf{v}\_s \mathbf{B}^d\_{ss} \mathbf{y}\_{ss}$. While they both meaure $s$ value-added in its own final consumption, the first expression allows for some processing abroad while the second restricts it to purely domestic linkages. This will be crucial in disentangling direct and indirect trading.
+
+## Sector breakdown
+
+Note that $\mathbf{v}\_s \mathbf{x}\_s$ ends up summing sector-level quantities into the aggregate level. However, breaking this down again by sectors is not straightforward as there are several approaches one can take. To see this, consider the case of $\mathbf{v}\_C \mathbf{B}\_{CJ} \mathbf{y}\_{JU}$ — value-added from $C$ completed in $J$ and absorbed in $U$. Writing this out,
+
+$$
+\begin{bmatrix}
+      v_{C1} & v_{C2} \\
+    \end{bmatrix}
+    \begin{bmatrix}
+      b_{C1, J1} & b_{C1, J2} \\
+      b_{C2, J1} & b_{C2, J2} \\
+    \end{bmatrix}
+    \begin{bmatrix}
+      y_{J1, U} \\
+      y_{J2, U} \\
+    \end{bmatrix}.
+$$
+
+This results in the sum of four terms:
+
+$$ v_{C1} b_{C1, J1} y_{J1, U} + v_{C1} b_{C1, J2} y_{J2, U} + v_{C2} b_{C2, J1} y_{J1, U} + v_{C2} b_{C2, J2} y_{J2, U} $$
+
+Breaking this down by sector involves grouping these terms under either sector 1 and 2. There are two ways to do this:
+
+|          | Sector 1 | Sector 2 |
+| -------- | -------- | -------- |
+| Option 1 | $v_{C1} b_{C1, J1} y_{J1, U}$ <br> $v_{C1} b_{C1, J2} y_{J2, U}$ | $v_{C2} b_{C2, J1} y_{J1, U}$ <br> $v_{C2} b_{C2, J2} y_{J2, U}$ |
+| Option 2 | $v_{C1} b_{C1, J1} y_{J1, U}$ <br> $v_{C2} b_{C2, J1} y_{J1, U}$ | $v_{C1} b_{C1, J2} y_{J2, U}$ <br> $v_{C1} b_{C1, J2} y_{J2, U}$ |
+
+The first approach groups sectors by the origin of value-added. The second approach groups sectors by what $J$ exports to $U$. These are called, respectively, the sector breakdown by origin sector and by export sector. They are obtained by diagonalizing either $\mathbf{v}\_C$ or $\mathbf{v}\_{C} \mathbf{B}\_{CJ}$. To demonstrate,
+
+$$
+  \begin{alignat*}{3}
+    & \hat{\mathbf{v}}\_C \mathbf{B}\_{CJ} \mathbf{y}\_{JU} & &= 
+    \begin{bmatrix}
+      v_{C1} & 0 \\
+      0 & v_{C2} \\
+    \end{bmatrix}
+    \begin{bmatrix}
+      b_{C1, J1} & b_{C1, J2} \\
+      b_{C2, J1} & b_{C2, J2} \\
+    \end{bmatrix}
+    \begin{bmatrix}
+      y_{J1, U} \\
+      y_{J2, U} \\
+    \end{bmatrix}\\ 
+    & & &= 
+    \begin{bmatrix}
+      v_{C1} ( b_{C1, J1} y_{J1, U} + b_{C1, J2} y_{J2, U} ) \\
+      v_{C2} ( b_{C2, J1} y_{J1, U} + b_{C2, J2} y_{J2, U} ) \\
+    \end{bmatrix} \\
+    \\
+    & \widehat{\mathbf{v}\_C \mathbf{B}\_{CJ}} \mathbf{y}\_{JU} & &= 
+    \begin{bmatrix}
+      v_{C1} b_{C1, J1} + v_{C2} b_{C2, J1} & 0 \\
+      0 & v_{C1} b_{C1, J2} + v_{C2} b_{C2, J2} \\
+    \end{bmatrix}
+    \begin{bmatrix}
+      y_{J1, U} \\
+      y_{J2, U} \\
+    \end{bmatrix} \\
+    & & &= 
+    \begin{bmatrix}
+      ( v_{C1} b_{C1, J1} + v_{C2} b_{C2, J1} ) y_{J1, U} \\
+      ( v_{C1} b_{C1, J2} + v_{C2} b_{C2, J2} ) y_{J2, U} \\
+    \end{bmatrix}
+  \end{alignat*}
+$$
+
+More elaborate decompositions allow for more approaches. For example, consider $\mathbf{v}\_C \mathbf{B}^d\_{CC} \mathbf{A}\_{CJ} \mathbf{B}^d\_{JJ} \mathbf{y}\_{JU}$ — value-added from $C$ sent as intermediates to $J$, who completes it into final goods that are then exported to $U$. In this case, sectors may be broken down by (1) value-added origin, (2) the sector in $C$ that exports to $J$, (3) the sector in $J$ that imports from $C$, and (4) the sector in $J$ that exports to $U$. The particular sector breakdown chosen will depend on the research question at hand.
+
+# The ADB MRIO
 
 The Asian Development Bank (ADB) Multi-Regional Input–Output (MRIO) Database is a time series of intercountry input–output tables maintained by a dedicated team in ADB. Information on cross-sectoral linkages are provided for 72 countries and economies. A residual “Rest of the world” entity is also included, allowing the table to capture the entirety of global flows.
 
