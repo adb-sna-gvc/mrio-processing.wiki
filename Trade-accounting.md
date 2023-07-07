@@ -2,13 +2,17 @@
 
 Value-added trade accounting involves decomposing export flows into distinct value-added categories. One such category, direct exports, corresponds to the textbook understanding of trade as domestic value-added flowing to and being consumed by an importer. Actual trading in the age of global value chains (GVCs) is more complicated. For example, if imported inputs are used in the production of export goods, then a portion of exports will contain foreign value-added. By identifying the value-added makeup of exports, the very definition of GVCs is made possible. 
 
-In the framework presented here, exports are decomposed into five value-added categories: direct exports (`DAVAX`), re-exports (`REX`), reflection (`REF`), foreign value-added (`FVA`), and pure double-counting (`PDC`). This is primarily based on Borin and Mancini (2019). An alternative framework due to Wang, Wei, and Zhu (2018) that has been used in ADB publications is also presented for comparison. Finally, parallelisms between this trade-based framework and the production-based framework of Wang, et al. (2017) are explored in the last section. 
+In the framework presented here, exports are decomposed into five value-added categories: direct exports (`DAVAX`), re-exports (`REX`), reflection (`REF`), foreign value-added (`FVA`), and pure double-counting (`PDC`). This is primarily based on Borin and Mancini (2019). Two alternative frameworks are also discussed: one is an earlier attempt at exports decomposition by Wang, Wei, and Zhu (2018) that has been used in past ADB publications; another is the production-based (as opposed to trade-based) framework of Wang, et al. (2017).
 
 The notations and conventions established in [MRIO overview](https://github.com/adb-sna-gvc/mrio-processing/wiki/MRIO-overview) carry over here.
 
 1. [The framework](#the-framework)
     - [Derivation](#derivation)
     - [Implementation in Python](#implementation-in-python)
+    - [Sector breakdowns](#sector-breakdowns)
+1. [Alternative frameworks](#alternative-frameworks)
+    - [WWZ decomposition](#wwz-decomposition)
+    - [Value-added production accounting](#value-added-production-accounting)
 
 # The framework
 
@@ -168,4 +172,12 @@ Next, compute $\mathbf{v}\_s \mathbf{B}^{(s)}\_{ss}$ and $\sum_{t \neq s} \mathb
 VB_DC = subset(v, s) @ subset(Bnots, s, s)
 VB_FC = subset(v, -s) @ subset(Bnots, -s, s)
 ```
+
+## Sector breakdowns
+
+# Alternative frameworks
+
+## WWZ decomposition
+
+## Value-added production accounting
 
