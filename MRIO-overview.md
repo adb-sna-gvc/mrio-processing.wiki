@@ -1,5 +1,3 @@
-[Under construction]
-
 This page provides an overview of input–output analysis, establishing notations and conventions used in other pages. It then introduces the ADB MRIO tables and demonstrates how they are converted from Excel to Parquet files ([`process-mrios.ipynb`](https://github.com/adb-sna-gvc/mrio-processing/blob/main/codes/01-process-mrios.ipynb)) and how key values are extracted ([`summary-table.ipynb`](https://github.com/adb-sna-gvc/mrio-processing/blob/main/codes/02-summary-table.ipynb)).
 
 ### Contents
@@ -209,10 +207,14 @@ $$ v_{C1} b_{C1, J1} y_{J1, U} + v_{C1} b_{C1, J2} y_{J2, U} + v_{C2} b_{C2, J1}
 
 Breaking this down by sector involves grouping these terms under either sector 1 and 2. There are two ways to do this:
 
+<div align="center">
+
 |          | Sector 1 | Sector 2 |
 | -------- | -------- | -------- |
 | Option 1 | $v_{C1} b_{C1, J1} y_{J1, U}$ <br> $v_{C1} b_{C1, J2} y_{J2, U}$ | $v_{C2} b_{C2, J1} y_{J1, U}$ <br> $v_{C2} b_{C2, J2} y_{J2, U}$ |
 | Option 2 | $v_{C1} b_{C1, J1} y_{J1, U}$ <br> $v_{C2} b_{C2, J1} y_{J1, U}$ | $v_{C1} b_{C1, J2} y_{J2, U}$ <br> $v_{C1} b_{C1, J2} y_{J2, U}$ |
+
+</div>
 
 The first approach groups sectors by the origin of value-added. The second approach groups sectors by what $J$ exports to $U$. These are called, respectively, the sector breakdown by origin sector and by export sector. They are obtained by diagonalizing either $\mathbf{v}\_C$ or $\mathbf{v}\_{C} \mathbf{B}\_{CJ}$. To demonstrate,
 
@@ -292,6 +294,9 @@ The notebook [`summary-table.ipynb`](https://github.com/adb-sna-gvc/mrio-process
 The tables are first queried using [DuckDB](https://duckdb.org/)'s SQL functionality.
 
 ```
+import pandas
+import duckdb
+
 mrio = duckdb.sql(
     f"""
     SELECT * EXCLUDE(C0)
@@ -304,6 +309,9 @@ mrio = mrio.values
 Vectors and matrices of interest are then extracted. The custom function `zeroout()` is described in detail [here](https://github.com/adb-sna-gvc/mrio-processing/wiki/Custom-functions).
 
 ```
+import numpy as np
+from functions import zeroout
+
 x = mrio[-1][:(G*N)]
 Z = mrio[:(G*N)][:, :(G*N)]
 zuse = np.sum(Z, axis=0)
