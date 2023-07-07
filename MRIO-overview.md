@@ -353,17 +353,17 @@ The MRIO identified 62 countries and economies and a residual Rest of the World 
 23 | IRE | Ireland | 60 | NEP | Nepal |
 24 | ITA | Italy | 61 | SIN | Singapore |
 25 | JPN | Japan | 62 | HKG | Hong Kong, China |
-26 | KOR | Republic of Korea | 63
-27 | LTU | Lithuania | 64
-28 | LUX | Luxembourg | 65
-29 | LVA | Latvia | 66
-30 | MEX | Mexico | 67
-31 | MLT | Malta | 68
-32 | NET | Netherlands | 69
-33 | NOR | Norway | 70
-34 | POL | Poland | 71
-35 | POR | Portugal | 72
-36 | ROU | Romania | 73 | RoW | Rest of the world |
+26 | KOR | Republic of Korea | 63 | ARG | Argentina |
+27 | LTU | Lithuania | 64 | COL | Colombia |
+28 | LUX | Luxembourg | 65 | ECU | Ecuador |
+29 | LVA | Latvia | 66 | ARM | Armenia |
+30 | MEX | Mexico | 67 | GEO | Georgia |
+31 | MLT | Malta | 68 | EGY | Egypt |
+32 | NET | Netherlands | 69 | KUW | Kuwait |
+33 | NOR | Norway | 70 | SAU | Saudi Arabia |
+34 | POL | Poland | 71 | UAE | United Arab Emirates |
+35 | POR | Portugal | 72 | NZL | New Zealand |
+36 | ROM | Romania | 73 | RoW | Rest of the world |
 37 | RUS | Russia |
 
 ## Sectors
@@ -397,7 +397,7 @@ The MRIO identified 62 countries and economies and a residual Rest of the World 
 | c25 | Air transport | Air transport | I62 |
 | c26 | Other supporting transport activities | Other transport services | I63 |
 | c27 | Post and telecommunications | Telecommunications | I64 |
-| c28 | Financial intermediation | Finance | J65--67 |
+| c28 | Financial intermediation | Finance | J65-67 |
 | c29 | Real estate activities | Real estate | K70 |
 | c30 | Renting of machinery & equipment and other business activities | Other business services | K71-74 |
 | c31 | Public administration and defence; compulsory social security | Public administration | L |
