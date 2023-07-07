@@ -24,7 +24,3 @@ In the framework presented here, exports are decomposed into five value-added ca
 | PDC2 | $\sum_{t \neq s} \mathbf{v}\_t \mathbf{B}^{(s)}\_{ts} \sum_{s \neq u} \mathbf{A}\_{su} \mathbf{B}\_{us} \mathbf{e}\_{sr}$ | PDC of foreign origin |
 
 ### Implementation in Python
-
-## References
-
-See reference list.
