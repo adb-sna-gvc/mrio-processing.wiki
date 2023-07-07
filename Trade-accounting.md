@@ -14,7 +14,7 @@ The notations and conventions established in [MRIO overview](https://github.com/
 
 Early attempts to extract GVC-related quantities from exports include Hummels, Ishii, and Yi (2001) and Johnson and Noguera (2012), but it was Koopman, Wang, and Wei (2014) who first proposed a framework for exhaustively decomposing exports at the country level. An extension to the sector level by Wang, Wei and Zhu (WWZ; 2013, revised 2018) was adopted by the ADB *Key Indicators* series when it began publishing GVC statistics in 2015. Further refinements to the framework were introduced by Borin and Mancini (2019), whose approach was used in the GVC-themed 2020 edition of the World Bank's *World Development Report*. Beginning with *Key Indicators* 2021, Borin and Mancini is now also the main approach used by the ADB GVC team.
 
-Figure 1 maps out how bilateral exports are decomposed. At the first level, exports from $s$ to $r$ are divided into those whose value-added originated domestically (DVA), those that originated from foreign sources (FVA), and those that did not originate from value-added at all. This last, called pure double-counting (PDC), occurs when value-added crosses the same border twice or more, causing it to be duplicated in trade data. DVA, in turn, is divided into those that are directly absorbed by the importer (DAVAX), those that the importer re-exports and which are eventually absorbed abroad (REX), and those that the importer re-exports and which are eventually absorbed returned to and absorbed by the original exporter $s$ (REF). These five major categories — DAVAX, REX, REF, FVA, and PDC — can each be divided into finer categories.
+The diagram below maps out how bilateral exports are decomposed. At the first level, exports from $s$ to $r$ are divided into those whose value-added originated domestically (`DVA`), those that originated from foreign sources (`FVA`), and those that did not originate from value-added at all. This last, called pure double-counting (`PDC`), occurs when value-added crosses the same border twice or more, causing it to be duplicated in trade data. `DVA`, in turn, is divided into those that are directly absorbed by the importer (`DAVAX`), those that the importer re-exports and which are eventually absorbed abroad (`REX`), and those that the importer re-exports and which are eventually absorbed returned to and absorbed by the original exporter $s$ (`REF`). These five major categories — `DAVAX`, `REX`, `REF`, `FVA`, and `PDC` — can each be divided into finer categories.
 
 ```mermaid
 flowchart TD;
@@ -53,6 +53,85 @@ The following shows the mathematical derivation of the framework and demonstrate
 
 ## Derivation
 
+The value-added trade accounting framework considers a pair of trading partners $s$ and $r$, with $s$ exporting the quantity $E_{sr}$ to $r$. Perform a VB decomposition of this to distinguish its value-added origins:
+
+$$ E_{sr} = \mathbf{v}\_s \mathbf{B}\_{ss} \mathbf{e}\_{sr} + \sum_{t\neq s} \mathbf{v}\_t \mathbf{B}\_{ts} \mathbf{e}\_{sr}. $$
+
+The value-added behind exports comes either from domestic ($s$) or foreign ($t \neq s$) sources. 
+
+These quantities are somewhat inflated because they include value-added that cross the border between $s$ and $r$ more than once. For example, $s$ might send goods to $r$, who processes them and sends them back to $s$, who processes them further and sends them again to $r$. When decomposing the value-added makeup of $s$'s cumulative exports to $r$, one finds that some $s$ value-added was counted twice. Such pure double-counting (`PDC`) is indicative of deep production-sharing arrangements and must be classified separately.
+
+The Borin and Mancini (2019) methodology for doing so first defines $\mathbf{A}^{(s)}$ as the matrix $\mathbf{A}$ with all $\mathbf{A}\_{su}$, $s \neq u$, set to zero. This depicts the pattern of global input use if economy $s$ did not export any intermediates. Using the three-economy, two-sector example,
+
+$$
+\mathbf{A}^{(C)} =
+    \begin{bmatrix}
+      \mathbf{A}\_{CC} & 0               & 0               \\
+      \mathbf{A}\_{JC} & \mathbf{A}\_{JJ} & \mathbf{A}\_{JU} \\
+      \mathbf{A}\_{UC} & \mathbf{A}\_{UJ} & \mathbf{A}\_{UU} \\
+    \end{bmatrix}.
+$$
+
+Define $\mathbf{A}^s$ as the complement of $\mathbf{A}^{(s)}$ so that
+
+$$ \mathbf{A}^{(s)} = \mathbf{A} - \mathbf{A}^s. $$
+
+The matrix $\mathbf{B}^{(s)} \equiv (\mathbf{I} - \mathbf{A}^{(s)})^{-1}$ is a modification of the global Leontief inverse under a particular input use structure. In this case, it assumes no economy besides $s$ can use $s$ intermediate inputs, though $s$ can still use every other economy's inputs. This precludes $s$ using imported inputs embedded with its own value-added to make its exports, thereby excluding pure double-counting. Plugging this into the above will therefore give
+
+$$ E_{sr} = \mathbf{v}\_s \mathbf{B}^{(s)}\_{ss} \mathbf{e}\_{sr} + \sum_{t\neq s} \mathbf{v}\_t \mathbf{B}^{(s)}\_{ts} \mathbf{e}\_{sr} + \text{Pure double-counting}. $$
+
+To get an expression for PDC, write
+
+$$ \mathbf{I} = \mathbf{B}^{(s)} (\mathbf{I} - \mathbf{A}^{(s)}), $$
+
+which follows by definition of matrix inversion. Inserting the expression for $\mathbf{A}^{(s)}$ gives
+
+$$
+  \begin{align*}
+    \mathbf{I} &= \mathbf{B}^{(s)} (\mathbf{I} - \mathbf{A} + \mathbf{A}^s) \\
+               &= \mathbf{B}^{(s)} (\mathbf{I} - \mathbf{A}) + \mathbf{B}^{(s)} \mathbf{A}^s.
+  \end{align*}
+$$
+
+Post-multiplying both sides by $\mathbf{B}$ gives
+
+$$ \mathbf{B} = \mathbf{B}^{(s)} + \mathbf{B}^{(s)} \mathbf{A}^s \mathbf{B},$$
+
+for which the $t$-th block matrix on the $s$-th column is
+
+$$ \mathbf{B}\_{ts} = \mathbf{B}^{(s)}\_{ts} + \mathbf{B}^{(s)}\_{ts} \sum_{s \neq u} \mathbf{A}\_{su} \mathbf{B}\_{us}. $$
+
+This may then be used on $E_{sr}$ to get
+
+$$ E_{sr} = \underbrace{\mathbf{v}\_s \mathbf{B}^{(s)}\_{ss} \mathbf{e}\_{sr}}\_{DVA} + \underbrace{\sum_{t \neq s} \mathbf{v}\_t \mathbf{B}^{(s)}\_{ts} \mathbf{e}\_{sr}}\_{FVA} + \underbrace{\sum_t \mathbf{v}\_t \mathbf{B}^{(s)}\_{ts} \sum_{s \neq u} \mathbf{A}\_{su} \mathbf{B}\_{us} \mathbf{e}\_{sr}}\_{PDC}. $$
+
+Domestic value-added (`DVA`) is divided into those directly absorbed by $r$ and those re-exported by $r$. Recall from [MRIO overview](https://github.com/adb-sna-gvc/mrio-processing/wiki/MRIO-overview) that exports and output can be expressed as
+
+$$ \mathbf{e} = \mathbf{A}^f \mathbf{x} + \mathbf{y}^f $$
+$$ \mathbf{x} = \mathbf{B}^d (\mathbf{y}^d + \mathbf{e} $$
+
+Rewrite these in bilateral terms and combine to get
+
+$$ \mathbf{e}\_{sr} = \mathbf{y}\_{sr} + \mathbf{A}\_{sr} \mathbf{B}^d\_{rr} \mathbf{y}\_{rr} + \mathbf{A}\_{sr} \mathbf{B}^d\_{rr} \mathbf{e}_{r*}. $$
+
+This states that all exports to $r$ must be either final goods consumed by $r$ or intermediates used by $r$. Output in the latter may in turn be absorbed by $r$ or re-exported and absorbed elsewhere. Using this to expand DVA gives
+
+$$ {DVA}\_{sr} = \mathbf{v}\_s \mathbf{B}^{(s)}\_{ss} \Big[ \mathbf{y}\_{sr} + \mathbf{A}\_{sr} \mathbf{B}^d\_{rr} \mathbf{y}\_{rr} + \mathbf{A}\_{sr} \mathbf{B}^d\_{rr} \mathbf{e}\_{r\*} \Big]. $$
+
+The first two terms comprise exports to $r$ that are absorbed in $r$ without passing through any other border. These are termed "directly absorbed value-added exports" or `DAVAX`. Economy $r$'s re-exports, $\mathbf{A}\_{sr} \mathbf{B}^d\_{rr} \mathbf{e}\_{r\*}$, may be broken down into those that ultimately end up back in economy $s$, called "reflection" (`REF`) following Koopman, Wang, and Wei (2014), and those that end up elsewhere (`REX`). It is also helpful to extract from the latter those that are ultimately absorbed by the direct importer $r$. 
+
+$$
+  \begin{align}
+    {DVA}\_{sr} &= \underbrace{\mathbf{v}\_s \mathbf{B}^{(s)}\_{ss} \Big[ \mathbf{y}\_{sr} + \mathbf{A}\_{sr} \mathbf{B}^d\_{rr} \mathbf{y}\_{rr} \Big] }\_{DAVAX} \\
+     & \qquad + \underbrace{ \mathbf{v}\_s \mathbf{B}^{(s)}\_{ss} \mathbf{A}\_{sr} \mathbf{B}^d\_{rr} \Big[ \sum_{u \neq r,s} \mathbf{y}\_{ru} + \sum_{u \neq r} \mathbf{A}\_{ru} \Big( \sum_k \sum_{\ell \neq s,r} \mathbf{B}\_{uk} \mathbf{y}\_{k\ell} + \sum_k \mathbf{B}\_{uk} \mathbf{y}\_{kr} \Big) \Big]}\_{REX} \\
+     & \qquad + \underbrace{\mathbf{v}\_s \mathbf{B}^{(s)}\_{ss} \mathbf{A}\_{sr} \mathbf{B}^d\_{rr} \Big[ \mathbf{y}\_{rs} + \sum_{u \neq r} \mathbf{A}\_{ru} \sum_k \mathbf{B}\_{uk} \mathbf{y}\_{ks} \Big]}\_{REF}.
+  \end{align}
+$$
+
+Each term has two or more sub-terms, referred to sequentially as `DAVAX1`, `DAVAX2`, and so on. This decomposition may also be done on `FVA` but is omitted here.
+
+These equations comprise the value-added trade accounting framework. A full description of each term is given in the table below. Overall, there are five broad categories — `DAVAX`, `REX`, `REF`, `FVA`, and `PDC` — that may be elaborated into ten finer categories. Gross exports less DAVAX comprise indirect trading, which, in Borin and Mancini's framework, is equivalent to GVC trade.
+
 | Term | Formula | Description |
 | ---- | ------- | ----------- |
 | `DAVAX1` | $\mathbf{v}\_s \mathbf{B}^{(s)}\_{ss} \mathbf{y}_{sr}$ | DVA completed in $s$ and sent to $r$ |
@@ -66,6 +145,6 @@ The following shows the mathematical derivation of the framework and demonstrate
 | `PDC1` | $\mathbf{v}\_s \mathbf{B}^{(s)}\_{ss} \sum_{s \neq u} \mathbf{A}\_{su} \mathbf{B}\_{us} \mathbf{e}\_{sr}$ | PDC of domestic origin |
 | `PDC2` | $\sum_{t \neq s} \mathbf{v}\_t \mathbf{B}^{(s)}\_{ts} \sum_{s \neq u} \mathbf{A}\_{su} \mathbf{B}\_{us} \mathbf{e}\_{sr}$ | PDC of foreign origin |
 
-### Implementation in Python
+## Implementation in Python
 
 [`trade-accounting.ipynb`](https://github.com/adb-sna-gvc/mrio-processing/blob/main/codes/03-trade-accounting.ipynb)
