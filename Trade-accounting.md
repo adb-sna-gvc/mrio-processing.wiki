@@ -42,7 +42,7 @@ flowchart TD;
         and eventually
         absorbed by s
         (REF)"]
-    subgraph GVCs
+    subgraph Indirect trade
         REX --> REX1["Eventually
             absorbed by r"]
         REX --> REX2["Eventually
@@ -174,6 +174,147 @@ Next, compute $\mathbf{v}\_s \mathbf{B}^{(s)}\_{ss}$ and $\sum_{t \neq s} \mathb
 VB_DC = subset(v, s) @ subset(Bnots, s, s)
 VB_FC = subset(v, -s) @ subset(Bnots, -s, s)
 ```
+
+It helps to visualize the matrices to understand what is happening in the code. Consider the three-economy example. The $\mathbf{v}$ vector and $\mathbf{B}^{(s)}$ matrix are partitioned by `subset()` to get the desired operation:
+
+$$
+    \texttt{VB\\_DC} \qquad 
+    \begin{bmatrix}
+        \textcolor{blue}{\mathbf{v}\_C} & \mathbf{v}\_J & \mathbf{v}\_U \\
+    \end{bmatrix}
+    \begin{bmatrix}
+        \textcolor{red}{\mathbf{B}^{(C)}\_{CC}} & \mathbf{0} & \mathbf{0} \\
+        \mathbf{B}^{(C)}\_{JC} & \mathbf{B}^{(C)}\_{JJ} & \mathbf{B}^{(C)}\_{JU} \\
+        \mathbf{B}^{(C)}\_{UC} & \mathbf{B}^{(C)}\_{UJ} & \mathbf{B}^{(C)}\_{UU} \\
+    \end{bmatrix} = 
+    \begin{bmatrix}
+        \textcolor{blue}{\mathbf{v}\_C} \textcolor{red}{\mathbf{B}^{(C)}\_{CC}} \\
+    \end{bmatrix}
+$$
+
+$$
+    \texttt{VB\\_FC} \qquad 
+    \begin{bmatrix}
+        \mathbf{v}\_C & \textcolor{blue}{\mathbf{v}\_J} & \textcolor{blue}{\mathbf{v}\_U} \\
+    \end{bmatrix}
+    \begin{bmatrix}
+        \mathbf{B}^{(C)}\_{CC} & \mathbf{0} & \mathbf{0} \\
+        \textcolor{red}{\mathbf{B}^{(C)}\_{JC}} & \mathbf{B}^{(C)}\_{JJ} & \mathbf{B}^{(C)}\_{JU} \\
+        \textcolor{red}{\mathbf{B}^{(C)}\_{UC}} & \mathbf{B}^{(C)}\_{UJ} & \mathbf{B}^{(C)}\_{UU} \\
+    \end{bmatrix} = 
+    \begin{bmatrix}
+        \textcolor{blue}{\mathbf{v}\_J} \textcolor{red}{\mathbf{B}^{(J)}\_{JC}} & \textcolor{blue}{\mathbf{v}\_U} \textcolor{red}{\mathbf{B}^{(U)}\_{UC}} \\
+    \end{bmatrix}
+$$
+
+The results are vectors of length $N$. 
+
+To get `DAVAX1`, the `VB_DC` term is multiplied by $\mathbf{y}\_{sr}$ for each trading partner $r$:
+
+$$
+\begin{bmatrix}
+    \textcolor{blue}{\mathbf{v}\_{C} \mathbf{B}^{(C)}\_{CC}} \\
+\end{bmatrix}
+\begin{bmatrix}
+    \mathbf{y}\_{CC} & \textcolor{red}{\mathbf{y}\_{CJ}} & \textcolor{red}{\mathbf{y}\_{CU}} \\
+    \mathbf{y}\_{JC} & \mathbf{y}\_{JJ} & \mathbf{y}\_{JU} \\
+    \mathbf{y}\_{UC} & \mathbf{y}\_{UJ} & \mathbf{y}\_{UU} \\
+\end{bmatrix} = 
+\begin{bmatrix}
+    \textcolor{blue}{\mathbf{v}\_{C} \mathbf{B}^{(C)}\_{CC}} \textcolor{red}{\mathbf{y}\_{CJ}} & 
+        \textcolor{blue}{\mathbf{v}\_{C} \mathbf{B}^{(C)}\_{CC}} \textcolor{red}{\mathbf{y}\_{CU}} \\
+\end{bmatrix}
+$$
+
+The result is a vector of length $G-1$ that gives the `DAVAX1` exports of $s$ to each of its trading partners. Implementing this in Python,
+
+```python
+DAVAX1 = VB_DC @ subset(Y, s, -s)
+```
+
+`DAVAX2` is obtained through the same partitioning technique:
+
+```python
+DAVAX2 = VB_DC @ subset(A, s, -s) @ subset(Bd, -s, -s) @ subset(Yd, -s, -s)
+```
+Visualizing,
+
+$$
+\begin{bmatrix}
+    \textcolor{blue}{\mathbf{v}\_{C} \mathbf{B}^{(C)}\_{CC}} \\
+\end{bmatrix}
+\begin{bmatrix}
+    \mathbf{A}\_{CC} & \textcolor{red}{\mathbf{A}\_{CJ}} & \textcolor{red}{\mathbf{A}\_{CU}} \\
+    \mathbf{A}\_{JC} & \mathbf{A}\_{JJ} & \mathbf{A}\_{JU} \\
+    \mathbf{A}\_{UC} & \mathbf{A}\_{UJ} & \mathbf{A}\_{UU} \\
+\end{bmatrix}
+\begin{bmatrix}
+    \mathbf{B}^d\_{CC} & \mathbf{0} & \mathbf{0} \\
+    \mathbf{0} & \textcolor{blue}{\mathbf{B}^d\_{JJ}} & \textcolor{blue}{\mathbf{0}} \\
+    \mathbf{0} & \textcolor{blue}{\mathbf{0}} & \textcolor{blue}{\mathbf{B}^d\_{UU}} \\
+\end{bmatrix}
+\begin{bmatrix}
+    \mathbf{y}\_{CC} & \mathbf{0} & \mathbf{0} \\
+    \mathbf{0} & \textcolor{red}{\mathbf{y}\_{JJ}} & \textcolor{red}{\mathbf{0}} \\
+    \mathbf{0} & \textcolor{red}{\mathbf{0}} & \textcolor{red}{\mathbf{y}\_{UU}} \\
+\end{bmatrix}
+$$
+
+The `REX` and `REF` terms require a bit of maneuvering. They are all pre-multiplied by  $\mathbf{v}\_s \mathbf{B}^{(s)}\_{ss} \mathbf{A}\_{sr} \mathbf{B}^d\_{rr}$. This is straightforward to calculate and gives a $1 \times (G-1)N$ vector. The terms it is multiplied to, however, need to be rearranged to conform with this. For `REX1`, the vector $\sum_{u\neq r,s} \mathbf{y}\_{ru}$ must be broken up as follows:
+
+$$
+\begin{bmatrix}
+    \sum_{u\neq C,J} \mathbf{y}\_{Ju} & 0 \\
+    0 & \sum_{u\neq C,U} \mathbf{y}\_{Uu} \\
+\end{bmatrix}
+$$
+
+To get this, begin with `np.sum(subset(Yf, -s, -s), axis=1)`. This must then be arranged into a "fat" diagonal matrix where vectors instead of scalars are on the diagonal:
+
+$$
+\begin{bmatrix}
+    \times \\
+    \times \\
+    \times \\
+    \times \\
+\end{bmatrix} \rightarrow
+\begin{bmatrix}
+    \times & 0 \\
+    \times & 0 \\
+    0 & \times \\
+    0 & \times \\
+\end{bmatrix}
+$$
+
+This is done with the [`diagvec()`](https://github.com/adb-sna-gvc/mrio-processing/wiki/Custom-functions#diagvec) function. `REX1` is then computed as
+
+```python
+REX1 = VB_DC @ subset(A, s, -s) @ subset(Bd, -s, -s) @ diagvec(np.sum(subset(Yf, -s, -s), axis=1))
+```
+
+To get REX2 and REX3, consider the matrix operation `subset(Af, -s, 0) @ B @ subset(Y, 0, -s)`:
+
+$$
+\begin{bmatrix}
+    \mathbf{0} \& \mathbf{A}\_{CJ} \& \mathbf{A}\_{CU} \\
+    \mathbf{A}\_{JC} \& \mathbf{0} \& \mathbf{A}\_{JU} \\
+    \mathbf{A}\_{UC} \& \mathbf{A}\_{UJ} \& \mathbf{0} \\
+\end{bmatrix}
+\begin{bmatrix}
+    \mathbf{B}\_{CC} \& \mathbf{B}\_{CJ} \& \mathbf{B}\_{CU} \\
+    \mathbf{B}\_{JC} \& \mathbf{B}\_{JJ} \& \mathbf{B}\_{JU} \\
+    \mathbf{B}\_{UC} \& \mathbf{B}\_{UJ} \& \mathbf{B}\_{UU} \\
+\end{bmatrix}
+\begin{bmatrix}
+    \mathbf{y}\_{CC} \& \mathbf{y}\_{CJ} \& \mathbf{y}\_{CU} \\
+    \mathbf{y}\_{JC} \& \mathbf{y}\_{JJ} \& \mathbf{y}\_{JU} \\
+    \mathbf{y}\_{UC} \& \mathbf{y}\_{UJ} \& \mathbf{y}\_{UU} \\
+\end{bmatrix} =
+\begin{bmatrix}
+    \sum_{u \neq J} \mathbf{A}\_{Ju} \sum_k \mathbf{B}\_{uk} \mathbf{y}\_{kJ} \& \sum_{u \neq J} \mathbf{A}\_{Ju} \sum_k \mathbf{B}\_{uk} \mathbf{y}\_{kU} \\
+    \sum_{u \neq U} \mathbf{A}\_{Ju} \sum_k \mathbf{B}\_{uk} \mathbf{y}\_{kJ} \& \sum_{u \neq U} \mathbf{A}\_{Ju} \sum_k \mathbf{B}\_{uk} \mathbf{y}\_{kU} \\
+\end{bmatrix}
+$$
 
 ## Sector breakdowns
 
