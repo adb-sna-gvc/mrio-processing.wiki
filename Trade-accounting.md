@@ -4,7 +4,7 @@ Value-added trade accounting involves decomposing export flows into distinct val
 
 In the framework presented here, exports are decomposed into five value-added categories: direct exports (`DAVAX`), re-exports (`REX`), reflection (`REF`), foreign value-added (`FVA`), and pure double-counting (`PDC`). This is primarily based on Borin and Mancini (2019). Two alternative frameworks are also discussed: one is an earlier attempt at exports decomposition by Wang, Wei, and Zhu (2018) that has been used in past ADB publications; another is the production-based (as opposed to trade-based) framework of Wang, et al. (2017).
 
-The notations and conventions established in [MRIO overview](https://github.com/adb-sna-gvc/mrio-processing/wiki/MRIO-overview) carry over here.
+The notations and conventions established in [Input–output overview](https://github.com/adb-sna-gvc/mrio-processing/wiki/Input%E2%80%93output-overview) carry over here.
 
 ### Contents
 
@@ -111,7 +111,7 @@ This may then be used on $E_{sr}$ to get
 
 $$ E_{sr} = \underbrace{\mathbf{v}\_s \mathbf{B}^{(s)}\_{ss} \mathbf{e}\_{sr}}\_{DVA} + \underbrace{\sum_{t \neq s} \mathbf{v}\_t \mathbf{B}^{(s)}\_{ts} \mathbf{e}\_{sr}}\_{FVA} + \underbrace{\sum_t \mathbf{v}\_t \mathbf{B}^{(s)}\_{ts} \sum_{s \neq u} \mathbf{A}\_{su} \mathbf{B}\_{us} \mathbf{e}\_{sr}}\_{PDC}. $$
 
-Domestic value-added (`DVA`) is divided into those directly absorbed by $r$ and those re-exported by $r$. Recall from [MRIO overview](https://github.com/adb-sna-gvc/mrio-processing/wiki/MRIO-overview) that exports and output can be expressed as
+Domestic value-added (`DVA`) is divided into those directly absorbed by $r$ and those re-exported by $r$. Recall from [Input–output overview](https://github.com/adb-sna-gvc/mrio-processing/wiki/Input%E2%80%93output-overview) that exports and output can be expressed as
 
 $$ \mathbf{e} = \mathbf{A}^f \mathbf{x} + \mathbf{y}^f $$
 $$ \mathbf{x} = \mathbf{B}^d (\mathbf{y}^d + \mathbf{e} $$
@@ -161,7 +161,7 @@ import pandas as pd
 from functions import subset, asvector, zeroout, diagvec, diagmat, diagrow
 ```
 
-Extracting the primitive vectors and matrices of the MRIO is described [here](https://github.com/adb-sna-gvc/mrio-processing/wiki/MRIO-overview#extracting-key-values). Once that is done, the following code is executed for each `s`. First, $\mathbf{E}\_{s\*}$ and $\mathbf{B}^{(s)}$ are defined as
+Extracting the primitive vectors and matrices of the MRIO is described [here](https://github.com/adb-sna-gvc/mrio-processing/wiki/Input%E2%80%93output-overview#extracting-key-values). Once that is done, the following code is executed for each `s`. First, $\mathbf{E}\_{s\*}$ and $\mathbf{B}^{(s)}$ are defined as
 
 ```python
 Exports = np.sum(subset(E, s, -s), axis=0)
@@ -343,7 +343,7 @@ PDC2 = VB_FC @ subset(Af, s, 0) @ subset(B, 0, s) @ subset(E, s, -s)
 
 ## Sector breakdowns
 
-The above computations give quantities at the national level. As discussed [here](https://github.com/adb-sna-gvc/mrio-processing/wiki/MRIO-overview#sector-breakdown), there are multiple ways to break aggregate figures down by sector. The two that this module focuses on are:
+The above computations give quantities at the national level. As discussed [here](https://github.com/adb-sna-gvc/mrio-processing/wiki/Input%E2%80%93output-overview#sector-breakdown), there are multiple ways to break aggregate figures down by sector. The two that this module focuses on are:
 
 1. *By export sectors* (ES). Aggregate values are broken down by the sector that actually exports. This approach gives figures that are directly comparable to national accounts and balance of payments data.
 1. *By origin sectors* (OS). Aggregate values are broken down by where value added originated from. Services, for example, are often not directly exported but instead are embedded in merchandise exports. This approach highlights such phenomena.
