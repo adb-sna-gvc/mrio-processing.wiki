@@ -292,31 +292,62 @@ This is done with the [`diagvec()`](https://github.com/adb-sna-gvc/mrio-processi
 REX1 = VB_DC @ subset(A, s, -s) @ subset(Bd, -s, -s) @ diagvec(np.sum(subset(Yf, -s, -s), axis=1))
 ```
 
-To get REX2 and REX3, consider the matrix operation `subset(Af, -s, 0) @ B @ subset(Y, 0, -s)`:
+To get `REX2` and `REX3`, consider the matrix operation `subset(Af, -s, 0) @ B @ subset(Y, 0, -s)`:
 
 $$
 \begin{bmatrix}
-    \mathbf{0} \& \mathbf{A}\_{CJ} \& \mathbf{A}\_{CU} \\
-    \mathbf{A}\_{JC} \& \mathbf{0} \& \mathbf{A}\_{JU} \\
-    \mathbf{A}\_{UC} \& \mathbf{A}\_{UJ} \& \mathbf{0} \\
+    \mathbf{0} & \mathbf{A}\_{CJ} & \mathbf{A}\_{CU} \\
+    \textcolor{blue}{\mathbf{A}\_{JC}} & \textcolor{blue}{\mathbf{0}} & \textcolor{blue}{\mathbf{A}\_{JU}} \\
+    \textcolor{blue}{\mathbf{A}\_{UC}} & \textcolor{blue}{\mathbf{A}\_{UJ}} & \textcolor{blue}{\mathbf{0}} \\
 \end{bmatrix}
 \begin{bmatrix}
-    \mathbf{B}\_{CC} \& \mathbf{B}\_{CJ} \& \mathbf{B}\_{CU} \\
-    \mathbf{B}\_{JC} \& \mathbf{B}\_{JJ} \& \mathbf{B}\_{JU} \\
-    \mathbf{B}\_{UC} \& \mathbf{B}\_{UJ} \& \mathbf{B}\_{UU} \\
+    \mathbf{B}\_{CC} & \mathbf{B}\_{CJ} & \mathbf{B}\_{CU} \\
+    \mathbf{B}\_{JC} & \mathbf{B}\_{JJ} & \mathbf{B}\_{JU} \\
+    \mathbf{B}\_{UC} & \mathbf{B}\_{UJ} & \mathbf{B}\_{UU} \\
 \end{bmatrix}
 \begin{bmatrix}
-    \mathbf{y}\_{CC} \& \mathbf{y}\_{CJ} \& \mathbf{y}\_{CU} \\
-    \mathbf{y}\_{JC} \& \mathbf{y}\_{JJ} \& \mathbf{y}\_{JU} \\
-    \mathbf{y}\_{UC} \& \mathbf{y}\_{UJ} \& \mathbf{y}\_{UU} \\
-\end{bmatrix} =
-\begin{bmatrix}
-    \sum_{u \neq J} \mathbf{A}\_{Ju} \sum_k \mathbf{B}\_{uk} \mathbf{y}\_{kJ} \& \sum_{u \neq J} \mathbf{A}\_{Ju} \sum_k \mathbf{B}\_{uk} \mathbf{y}\_{kU} \\
-    \sum_{u \neq U} \mathbf{A}\_{Ju} \sum_k \mathbf{B}\_{uk} \mathbf{y}\_{kJ} \& \sum_{u \neq U} \mathbf{A}\_{Ju} \sum_k \mathbf{B}\_{uk} \mathbf{y}\_{kU} \\
+    \mathbf{y}\_{CC} & \textcolor{red}{\mathbf{y}\_{CJ}} & \textcolor{red}{\mathbf{y}\_{CU}} \\
+    \mathbf{y}\_{JC} & \textcolor{red}{\mathbf{y}\_{JJ}} & \textcolor{red}{\mathbf{y}\_{JU}} \\
+    \mathbf{y}\_{UC} & \textcolor{red}{\mathbf{y}\_{UJ}} & \textcolor{red}{\mathbf{y}\_{UU}} \\
+\end{bmatrix} 
+$$
+
+$$
+= \begin{bmatrix}
+    \sum_{u \neq J} \textcolor{blue}{\mathbf{A}\_{Ju}} \sum_k \mathbf{B}\_{uk} \textcolor{red}{\mathbf{y}\_{kJ}} \& \sum_{u \neq J} \textcolor{blue}{\mathbf{A}\_{Ju}} \sum_k \mathbf{B}\_{uk} \textcolor{red}{\mathbf{y}\_{kU}} \\
+    \sum_{u \neq U} \textcolor{blue}{\mathbf{A}\_{Ju}} \sum_k \mathbf{B}\_{uk} \textcolor{red}{\mathbf{y}\_{kJ}} \& \sum_{u \neq U} \textcolor{blue}{\mathbf{A}\_{Ju}} \sum_k \mathbf{B}\_{uk} \textcolor{red}{\mathbf{y}\_{kU}} \\
 \end{bmatrix}
 $$
+
+Notice that the diagonals correspond to `REX3` while the off-diagonals correspond to `REX2`. The matrix can then be separated using the function [`diagmat()`](https://github.com/adb-sna-gvc/mrio-processing/wiki/Custom-functions#diagmat).
+
+```python
+REX2 = VB_DC @ subset(A, s, -s) @ subset(Bd, -s, -s) @ diagmat(subset(Af, -s, 0) @ B @ subset(Y, 0, -s), offd=True)
+REX3 = VB_DC @ subset(A, s, -s) @ subset(Bd, -s, -s) @ diagmat(subset(Af, -s, 0) @ B @ subset(Y, 0, -s))
+```
+
+The `REF` terms are similar to `REX1` and are calculated using the `diagvec()` function.
+
+```python
+REF1 = VB_DC @ subset(A, s, -s) @ subset(Bd, -s, -s) @ diagvec(subset(Yf, -s, s))
+REF2 = VB_DC @ subset(A, s, -s) @ subset(Bd, -s, -s) @ diagvec(subset(Af, -s, 0) @ B @ subset(Y, 0, s))
+```
+
+It remains to calculate `FVA` and the `PDC` terms. The codes for these are straightforward:
+
+```python
+FVA = VB_FC @ subset(E, s, -s)
+PDC1 = VB_DC @ subset(Af, s, 0) @ subset(B, 0, s) @ subset(E, s, -s)
+PDC2 = VB_FC @ subset(Af, s, 0) @ subset(B, 0, s) @ subset(E, s, -s)
+```
 
 ## Sector breakdowns
+
+The above computations give quantities at the national level. As discussed [here](https://github.com/adb-sna-gvc/mrio-processing/wiki/MRIO-overview#sector-breakdown), there are multiple ways to break aggregate figures down by sector. The two that this module focuses on are:
+
+1. *By export sectors* (ES). Aggregate values are broken down by the sector that actually exports. This approach gives figures that are directly comparable to national accounts and balance of payments data.
+1. *By origin sectors* (OS). Aggregate values are broken down by where value added originated from. Services, for example, are often not directly exported but instead are embedded in merchandise exports. This approach highlights such phenomena.
+
 
 # Alternative frameworks
 
