@@ -1,5 +1,7 @@
 - [Home](https://github.com/adb-sna-gvc/mrio-processing/wiki)
 - [MRIO overview](https://github.com/adb-sna-gvc/mrio-processing/wiki/MRIO-overview)
 - [Trade accounting](https://github.com/adb-sna-gvc/mrio-processing/wiki/Trade-accounting)
+- GVC participation
+- Production length
 - [Custom functions](https://github.com/adb-sna-gvc/mrio-processing/wiki/Custom-functions)
 - [References](https://github.com/adb-sna-gvc/mrio-processing/wiki/References)
