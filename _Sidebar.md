@@ -1,5 +1,5 @@
 - [Home](https://github.com/adb-sna-gvc/mrio-processing/wiki)
-- [MRIO overview](https://github.com/adb-sna-gvc/mrio-processing/wiki/MRIO-overview)
+- [Input–output overview](https://github.com/adb-sna-gvc/mrio-processing/wiki/Input%E2%80%93output-overview)
 - [Trade accounting](https://github.com/adb-sna-gvc/mrio-processing/wiki/Trade-accounting)
 - GVC participation
 - Production length
