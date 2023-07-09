@@ -11,4 +11,4 @@ Welcome to the mrio-processing wiki! Here you will find details on the input–o
 1. Custom functions
 1. References
 
-*The views expressed here do not reflect the views of the Asian Development Bank. Moreover, references to territories and geographic areas or usage of the term "country" do not reflect any judgment on the legal status of these areas.*
+*The views expressed here do not reflect the views of the Asian Development Bank. Neither do references to territories and geographic areas or usage of the term "country" reflect any judgment on the legal status of these areas.*
