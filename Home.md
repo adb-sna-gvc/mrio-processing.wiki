@@ -1,6 +1,6 @@
 ![](https://github.com/adb-sna-gvc/mrio-processing/blob/main/images/publications.jpg)
 
-Welcome to the mrio-processing wiki! Here you will find details on the input–output framework that underpins the research products of the Asian Development Bank (ADB) global value chains (GVC) team. The pages here delve into the mathematics behind the models and how they are implemented programmatically from the ADB Multi-Regional Input–Output (MRIO) tables.
+Welcome to the mrio-processing wiki! Here you will find details on the input–output framework that underpins the research products of the Asian Development Bank (ADB) global value chains (GVC) team. The pages here delve into the mathematics behind the models and how they are implemented programmatically from the ADB Multiregional Input–Output (MRIO) tables.
 
 ### Contents
 
