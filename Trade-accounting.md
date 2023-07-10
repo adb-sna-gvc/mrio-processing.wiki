@@ -4,7 +4,7 @@ Value-added trade accounting involves decomposing export flows into distinct val
 
 In the framework presented here, exports are decomposed into five value-added categories: direct exports (`DAVAX`), re-exports (`REX`), reflection (`REF`), foreign value-added (`FVA`), and pure double-counting (`PDC`). This is primarily based on Borin and Mancini (2019). Two alternative frameworks are also discussed: one is an earlier attempt at exports decomposition by Wang, Wei, and Zhu (2018) that has been used in past ADB publications; another is the production-based (as opposed to trade-based) framework of Wang, et al. (2017).
 
-The notations and conventions established in [MRIO overview](https://github.com/adb-sna-gvc/mrio-processing/wiki/MRIO-overview) carry over here.
+The notations and conventions established in [Input–output overview](https://github.com/adb-sna-gvc/mrio-processing/wiki/Input%E2%80%93output-overview) carry over here.
 
 ### Contents
 
